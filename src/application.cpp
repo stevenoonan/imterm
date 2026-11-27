@@ -140,6 +140,15 @@ void RunApplication(const ApplicationOptions& options)
     GlfwRuntime runtime;
     checkpoint("glfw");
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+#if defined(__linux__) && defined(GLFW_X11_CLASS_NAME)
+    // Match the desktop entry installed by scripts/install-desktop-entry.py.
+    constexpr char desktopAppId[] = "io.github.stevenoonan.imterm";
+#ifdef GLFW_WAYLAND_APP_ID
+    glfwWindowHintString(GLFW_WAYLAND_APP_ID, desktopAppId);
+#endif
+    glfwWindowHintString(GLFW_X11_CLASS_NAME, desktopAppId);
+    glfwWindowHintString(GLFW_X11_INSTANCE_NAME, "imterm");
+#endif
     const float scale = GetInterfaceScale(glfwGetPrimaryMonitor());
     std::unique_ptr<GLFWwindow, decltype(&glfwDestroyWindow)> window(
         glfwCreateWindow(static_cast<int>(1280 * scale), static_cast<int>(720 * scale),

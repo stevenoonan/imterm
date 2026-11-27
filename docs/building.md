@@ -51,6 +51,23 @@ For Release, use `conan-release` in both CMake commands. With the default
 single-configuration generator, the executable is under
 `out/conan/build/Release/`.
 
+### Linux application launcher
+
+After building, run this from the directory where you normally start imterm
+so the launcher uses the same settings files.
+
+```sh
+python3 scripts/install-desktop-entry.py out/conan/build/Debug/imterm
+```
+
+The launcher and imterm icon are installed for your account. Open **imterm**
+from your desktop's application menu and pin it to the dock if desired. Pass
+the path to your executable if you built it elsewhere, and rerun the command if
+you move it.
+
+If your VS Code launch configuration sets environment variables for imterm,
+pass each one as `--env NAME=VALUE` to use it when launching from the app menu.
+
 ## Windows
 
 Use a Visual Studio developer shell when building with MSVC so Conan and CMake

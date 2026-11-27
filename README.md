@@ -1,4 +1,4 @@
-# imterm
+# <img src="resources/images/imterm-embedded-console.png" alt="" width="40" height="40"> imterm
 
 imterm is a graphical serial (UART) terminal for embedded systems development.
 It supports ANSI colors and cursor control, ESP32-style console interaction,

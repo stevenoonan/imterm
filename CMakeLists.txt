@@ -221,6 +221,13 @@ if(IMGUI_SHOW_DEMO_WINDOW)
 endif()
 
 add_executable(imterm WIN32 src/imterm.cpp)
+if(WIN32)
+    enable_language(RC)
+    target_sources(imterm PRIVATE resources/windows/imterm.rc)
+    target_include_directories(imterm PRIVATE resources/windows)
+    set_source_files_properties(resources/windows/imterm.rc PROPERTIES
+        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows/imterm.ico")
+endif()
 target_link_libraries(imterm PRIVATE imterm_application)
 imterm_configure_target(imterm)
 
