@@ -1,23 +1,8 @@
 # Configuration
 
-imterm reads `imterm.toml` from the directory you launch it from. Startup opens
-**Setup** with the saved values. Edit the connection settings and click **Save**
-to connect. Launch from the same directory to reuse your settings.
-
-## Loading and defaults
-
-A missing file is created with defaults. Partial or malformed files fall back to
-default values. Invalid fields use their defaults while valid fields survive;
-malformed TOML uses all defaults. Hover **Configuration notice (hover)** in Setup
-for the affected keys and recovery instructions. Loading does not overwrite an
-existing malformed file. Configuration larger than 1 MiB is rejected.
-
-The reader accepts unversioned files, numeric strings, and display labels such
-as `None`, `Hardware`, and `Add CR to LF`.
-
-## File format
-
-Saving writes the version 1 format:
+Settings live in `imterm.toml` in the launch directory. Setup edits apply when
+you click **Save**; menu changes (newline mode, logging, zoom, port) apply and
+save immediately.
 
 ```toml
 version = 1
@@ -43,60 +28,36 @@ path = '/home/you/imterm/logs'
 zoom_factor = 1.0
 ```
 
-The default log path is `imterm/logs` beneath the user's home directory, including
-on Windows. The example path is illustrative; **Choose Path** selects a directory
-for the current machine. Serial defaults are **COM1, 115200 baud, 8 data bits,
-2 stop bits, no parity, no flow control**. Match them to your device; most ESP32
-consoles use 1 stop bit. Logging is disabled by default.
+Values above are the defaults, except `path`, which defaults to `imterm/logs` in
+your home directory.
 
-## Accepted settings
+## Values
 
-| Setting | Accepted values and effect |
+| Key | Accepted values |
 | --- | --- |
-| Serial port | A nonempty name/path, at most 4096 bytes, without control characters. A saved unplugged port remains selectable and produces an open error if unavailable. |
-| Baud | A whole decimal number from 1 through 4294967295. Signs, trailing text, decimals, and overflow are rejected. The device/driver may reject unsupported rates. |
-| Data bits | 5, 6, 7, or 8. |
-| Stop bits | `1`, `1.5`, or `2`. |
-| Parity | `none`, `odd`, `even`, `mark`, or `space`. |
-| Flow control | `none`, `software`, or `hardware`; passed to the native transport. Hardware flow control disables manual RTS. |
-| Newline mode | `strict` for normal CR/LF handling, `add_cr_to_lf` for LF-only device output, or `add_lf_to_cr` for CR-only output. Affects received text, not transmitted keyboard or paste bytes. |
-| Logging | Boolean `enabled`, `line_numbers`, and `timestamps`; control text logging. Raw RX capture is separate. |
-| Log path | A nonempty directory path, at most 4096 bytes, without control characters. Existing regular files and inaccessible paths are rejected; missing directories are created when logging starts. Relative paths resolve from the working directory. |
-| Zoom | A positive finite number, normalized to the nearest supported zoom preset. |
+| `serial_port` | Nonempty name or path, max 4096 bytes |
+| `baud` | Integer 1–4294967295 (the driver may reject unusual rates) |
+| `data_bits` | 5, 6, 7, 8 |
+| `stop_bits` | `1`, `1.5`, `2` |
+| `parity` | `none`, `odd`, `even`, `mark`, `space` |
+| `flow_control` | `none`, `software`, `hardware` (hardware disables manual RTS) |
+| `new_line_mode` | `strict`, `add_cr_to_lf`, `add_lf_to_cr` (affects received text only) |
+| `enabled`, `line_numbers`, `timestamps` | Booleans controlling the text log |
+| `path` | Log directory; created when logging starts. Relative to the working directory |
+| `zoom_factor` | Positive number, snapped to the nearest zoom preset |
 
-## Applying and saving changes
+View line numbers/timestamps, auto-scroll, auto reconnect, and DTR/RTS are not
+saved.
 
-Setup edits take effect when you click **Save**. Save validates the fields,
-starts the connection, applies logging/path and newline preferences, and saves
-them even if opening the selected device later fails. Invalid baud input leaves
-Setup open with an actionable error. Serial parameters take effect on the new
-connection.
+## Errors and recovery
 
-Newline mode, logging options, and zoom changed through menus/shortcuts take
-effect immediately and are saved. Choosing another port through the connection
-menu also saves that choice. Logger formatting options survive restart. A file
-save failure leaves the selected settings active for the current session and
-shows the failure in Setup and above the terminal; fix the reported filesystem
-problem and Save again. The logger needs permission to create directories and
-write files at the selected log path.
-
-Terminal-view line numbers/timestamps, auto-scroll, auto reconnect, and manual
-DTR/RTS requests are session controls; they are not stored in `imterm.toml`.
-The line-number/timestamp settings under `default.logging` affect log files.
-
-## Backups and recovery
-
-Saves write and close a private sibling temporary file before replacing the
-configuration. The previous file is copied to `imterm.toml.bak` first. Replacement
-uses an atomic rename on Unix. Windows uses a recoverable replacement with the
-backup retained and attempts to restore it if replacement fails. Failed attempts
-clean up their own temporary directory. This does not promise durability through
-power loss. If the primary file is missing and a `.bak` file exists, startup
-restores that backup and displays a notice. The backup is a rolling previous
-copy; copy it elsewhere if it should be kept longer.
-
-Files declaring a newer version load defaults and remain protected from saves,
-including zoom/menu saves. They can still be used alongside a live session with
-temporary settings. Move the future-version file aside, or use a compatible
-release, then restart. Other unsupported/invalid version declarations also load
-defaults and can be replaced by an explicit Save.
+- **Missing file:** created with defaults. If `imterm.toml.bak` exists, it is
+  restored instead.
+- **Invalid fields:** fall back to defaults individually; malformed TOML uses all
+  defaults. The file is not overwritten until you Save. Hover **Configuration
+  notice** in Setup for details.
+- **Newer `version`:** defaults are used and the file is never overwritten. Use a
+  matching release or move the file aside.
+- **Saving** writes a temporary file and then replaces the original, keeping the
+  previous copy as `imterm.toml.bak`. If a save fails, the settings stay active
+  for the session and the error is shown.
